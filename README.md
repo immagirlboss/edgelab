@@ -2,15 +2,15 @@
 
 EdgeLab compares two ways to schedule three vision models on a single inference worker. When archive traffic spikes, the governor protects front and inspection deadlines by skipping archive jobs that are unlikely to fit.
 
-[Run locally](#run-locally) · [Tesla T4 results](#nvidia-tesla-t4-results) · [Mac results](#mac-results) · [OpenShell setup](sandbox/README.md)
+[**Try the live demo**](https://immagirlboss.github.io/edgelab/) · [Run locally](#run-locally) · [Tesla T4 results](#nvidia-tesla-t4-results) · [Mac results](#mac-results) · [OpenShell setup](sandbox/README.md)
 
 ![Scheduler replay showing a front frame moving ahead of an older archive request](docs/scheduler.png)
 
 ## Scheduler replay
 
-Open [Scheduler](http://127.0.0.1:8765/#scheduler). The 4× Mac recording starts where front #30 overtook archive #29. Click **Next skip** to inspect the time budget or select a job in either lane. Queue ranks are captured immediately before dispatch. Full-run shares measure inference wall time, excluding idle time. They do not measure allocated cores or GPU memory.
+Open [Scheduler](https://immagirlboss.github.io/edgelab/#scheduler). The 4× Mac recording starts where front #30 overtook archive #29. Click **Next skip** to inspect the time budget or select a job in either lane. Queue ranks are captured immediately before dispatch. Full-run shares measure inference wall time, excluding idle time. They do not measure allocated cores or GPU memory.
 
-The 1×, 4× and 8× options use separate paired Meimei recordings. Run `python -m edgelab.record_replay` to replace them with fresh CPU measurements. A new comparison under Benchmark also adds a Local replay for this session. Tesla T4 playback uses all four original paired trials at snapshot resolution. No per-job GPU timestamps were recorded.
+The 1×, 4× and 8× options use separate paired Meimei recordings. Run `python -m edgelab.record_replay` to replace them with fresh CPU measurements. In the local app, a new comparison under Benchmark also adds a Local replay for this session. Tesla T4 playback uses all four original paired trials at snapshot resolution. No per-job GPU timestamps were recorded.
 
 ## NVIDIA Tesla T4 results
 
