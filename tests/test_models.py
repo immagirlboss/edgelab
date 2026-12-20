@@ -1,11 +1,11 @@
 import unittest
-from workloads import load, run, prepare, ROOT, NAMES
+from edgelab.workloads import load, run, prepare, ROOT, NAMES
 
 
 class ModelsTest(unittest.TestCase):
     def test_real_pair(self):
         models = load()
-        feed = prepare((ROOT/'sample.jpg').read_bytes())
+        feed = prepare((ROOT/'assets/sample.jpg').read_bytes())
         results = [s for s in run(models,feed,seconds=.4,reverse=True) if s['final']]
         self.assertEqual([s['mode'] for s in results],['Governor','FIFO'])
         self.assertEqual(results[0]['models'],NAMES)

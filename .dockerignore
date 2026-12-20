@@ -1,9 +1,7 @@
 *
-!*.onnx
-!sample.jpg
-!benchmark.py
-!workloads.py
-!streams.py
-!race.py
+!models/
+!assets/
+assets/meimei.jpg
+!edgelab/
+**/__pycache__/
 !requirements.txt
-!gpu.py

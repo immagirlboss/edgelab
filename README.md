@@ -1,16 +1,16 @@
-# EdgeLab • Edge AI Resource Governor
+# EdgeLab
 
-What happens to a front camera deadline when three neural networks compete for one worker?
+EdgeLab compares two ways to schedule three vision models on a single inference worker. When archive traffic spikes, the governor protects front and inspection deadlines by skipping archive jobs that are unlikely to fit.
 
-[Watch the 30-second replay](demo.mp4) · [Inspect the measured trace](isolated.ndjson) · [TensorRT validation](GPU.md) · [Jetson runner](JETSON.md)
+[Run locally](#run-locally) · [Tesla T4 results](#nvidia-tesla-t4-results) · [Mac results](#mac-results) · [OpenShell setup](sandbox/README.md)
 
-![Recorded split-screen replay for the first CPU comparison](preview.png)
+![Scheduler replay showing a front frame moving ahead of an older archive request](docs/scheduler.png)
 
 ## Scheduler replay
 
 Open [Scheduler](http://127.0.0.1:8765/#scheduler). The 4× Mac recording starts where front #30 overtook archive #29. Click **Next skip** to inspect the time budget or select a job in either lane. Queue ranks are captured immediately before dispatch. Full-run shares measure inference wall time, excluding idle time. They do not measure allocated cores or GPU memory.
 
-The 1×, 4× and 8× options use separate paired Meimei recordings. Run `python record_replay.py` to replace them with fresh CPU measurements. A new comparison under Benchmark also adds a Local replay for this session. Tesla T4 playback uses all four original paired trials at snapshot resolution. No per-job GPU timestamps were recorded.
+The 1×, 4× and 8× options use separate paired Meimei recordings. Run `python -m edgelab.record_replay` to replace them with fresh CPU measurements. A new comparison under Benchmark also adds a Local replay for this session. Tesla T4 playback uses all four original paired trials at snapshot resolution. No per-job GPU timestamps were recorded.
 
 ## NVIDIA Tesla T4 results
 
@@ -28,7 +28,7 @@ Kaggle ran four paired trials on one T4 with TensorRT 10.16.1.11. All three mode
 
 The governor skipped 39.8% of archive requests and still finished 1,661 more archive jobs on time. It met every critical deadline in these trials. Periods ranged from 3.066 to 3.566 ms and matched within each pair. Each device calibrates its own offered load, so these measurements compare policies within a device. TensorRT warned about synchronization overhead on the default CUDA stream. Both policies used that stream.
 
-[GPU trace](benchmarks/t4/gpu.ndjson) · [Summary](benchmarks/t4/summary.txt) · [Validation log](benchmarks/t4/gpu-debug.txt) · [Kaggle notebook](EdgeLab-Kaggle-v3.ipynb)
+[GPU trace](benchmarks/t4/gpu.ndjson) · [Summary](benchmarks/t4/summary.txt) · [Validation log](benchmarks/t4/gpu-debug.txt) · [Kaggle notebook](notebooks/EdgeLab-Kaggle-v3.ipynb)
 
 ## Mac results
 
@@ -43,7 +43,7 @@ Four pairs on an Apple M2, with FIFO and the governor alternating first position
 | Archive frames skipped before dispatch | 0 | 164 |
 | All frames on time | 1,424 | 1,420 |
 
-**The governor traded 89 on-time archive frames for 85 additional on-time critical frames.** It is useful when critical work is worth more. Hardware load and calibration affect the result. The replay shows pair 1 and ends with the four-pair totals. The earlier [overlapping benchmark](results.ndjson) includes other CPU activity and is excluded from the table.
+**The governor traded 89 on-time archive frames for 85 additional on-time critical frames.** It is useful when critical work is worth more. Hardware load and calibration affect the result. The earlier [overlapping benchmark](benchmarks/archive/results.ndjson) includes other CPU activity and is excluded from the table.
 
 ## Run locally
 
@@ -60,7 +60,7 @@ Open [the dashboard](http://127.0.0.1:8765). Switch between the recorded Tesla T
 
 Expand **Methodology & data** to import or export traces. **Simulation** opens the separate four-workload virtual experiment.
 
-![EdgeLab showing recorded T4 results](dashboard.png)
+![EdgeLab showing recorded T4 results](docs/dashboard.png)
 
 ## How dispatch works
 
@@ -92,19 +92,19 @@ All three models classify the same bundled image. Front and inspection are workl
 
 ```sh
 python -m unittest discover
-node test.js
-python benchmark.py --pairs 4 --seconds 10 > local.ndjson
-python summarize.py < local.ndjson
-python summarize.py < isolated.ndjson
+node tests/test.js
+python -m edgelab.benchmark --pairs 4 --seconds 10 > local.ndjson
+python -m edgelab.summarize < local.ndjson
+python -m edgelab.summarize < benchmarks/mac/isolated.ndjson
 ```
 
-The [CI workflow](.github/workflows/benchmark.yml) checks accounting and uploads paired CPU traces. It imposes no machine-dependent speed threshold. To render the bundled replay, install imageio-ffmpeg and run python demo.py. Its captions refer to isolated.ndjson.
+The [CI workflow](.github/workflows/benchmark.yml) checks accounting and uploads paired CPU traces. It imposes no machine-dependent speed threshold.
 
 ## Deployment status
 
-- **Docker** — [Offline sample](docker.ndjson) from a non-root container with read-only storage and networking disabled.
-- **OpenShell** — [Policy](sandbox/policy.yaml) and [launcher](sandbox/run.sh). With a local Docker-backed gateway and CLI on PATH, run `sh sandbox/run.sh`. It builds the image, uses no automatic providers and requests a disposable sandbox with no configured network grants. [Reproduction steps](sandbox/README.md) and [recorded OpenShell trace](openshell.ndjson). On v0.1.12 critical misses fell from 20 to 2 in one pair. The runner checked read-only model access and a writable workspace. Network policy denial was not separately tested.
-- **NVIDIA** — [Colab notebook](EdgeLab.ipynb) or [Cloud TensorRT](GPU.md) targets three models. The [Orin prototype](JETSON.md) runs three views of MobileNetV2 and samples tegrastats. The T4 run is verified. Jetson hardware testing is pending.
+- **Docker** — [Offline sample](benchmarks/sandbox/docker.ndjson) from a non-root container with read-only storage and networking disabled.
+- **OpenShell** — [Policy](sandbox/policy.yaml) and [launcher](sandbox/run.sh). With a local Docker-backed gateway and CLI on PATH, run `sh sandbox/run.sh`. It builds the image, uses no automatic providers and requests a disposable sandbox with no configured network grants. [Reproduction steps](sandbox/README.md) and [recorded OpenShell trace](benchmarks/sandbox/openshell.ndjson). On v0.1.12 critical misses fell from 20 to 2 in one pair. The runner checked read-only model access and a writable workspace. Network policy denial was not separately tested.
+- **NVIDIA** — [Colab notebook](notebooks/EdgeLab.ipynb) or [Cloud TensorRT](docs/GPU.md) targets three models. The [Orin prototype](docs/JETSON.md) runs three views of MobileNetV2 and samples tegrastats. The T4 run is verified. Jetson hardware testing is pending.
 
 ## Assets
 

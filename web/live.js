@@ -141,7 +141,7 @@ function pick(file){
   upload=file
   inputName=file?.name||'Meimei'
   $('filename').textContent=inputName
-  $('preview').src=file?URL.createObjectURL(file):'meimei.jpg'
+  $('preview').src=file?URL.createObjectURL(file):'assets/meimei.jpg'
   $('restore').hidden=!file
   $('progress').textContent=$('telemetry').textContent=''
   $('exportLive').hidden=true
@@ -209,7 +209,7 @@ async function loadReports(){
     $('run').disabled=true
     return
   }
-  await Promise.all([['gpu','benchmarks/t4/gpu.ndjson'],['mac','isolated.ndjson']].map(async([key,path])=>{
+  await Promise.all([['gpu','benchmarks/t4/gpu.ndjson'],['mac','benchmarks/mac/isolated.ndjson']].map(async([key,path])=>{
     const b=document.querySelector('[data-key="'+key+'"]')
     b.disabled=true
     try{

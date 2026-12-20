@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EdgeLab — Inference benchmark</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="scheduler.css"></head><body>
+<link rel="stylesheet" href="web/style.css"><link rel="stylesheet" href="web/scheduler.css"></head><body>
 <header><nav>
 <div class="brand"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
 <ellipse cx="8.6" cy="5" rx="1.9" ry="2.8" transform="rotate(-12 8.6 5)"/><ellipse cx="15.4" cy="5" rx="1.9" ry="2.8" transform="rotate(12 15.4 5)"/>
@@ -47,7 +47,7 @@
 <p id="trade"></p>
 <section id="local">
 <div class="inputRow">
-<img id="preview" src="meimei.jpg" alt="Selected inference input" width="48" height="48">
+<img id="preview" src="assets/meimei.jpg" alt="Selected inference input" width="48" height="48">
 <div class="file"><b id="filename">Meimei</b><button class="link" id="change">Change image</button></div>
 <input type="file" id="photo" accept="image/png,image/jpeg" hidden>
 <button id="restore" class="link" hidden>Reset</button>
@@ -75,4 +75,4 @@
 <section class="details"><h2>Workload breakdown</h2><div class="scroll"><table><thead><tr><th>Workload</th><th>Deadline</th><th>Completed</th><th>Missed</th><th>Skipped</th><th>p95 latency</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p>Each pair shows FIFO → Governor. Latency includes completed jobs only. Missed jobs expire at their deadline. Skipped jobs never enter the queue.</p></section>
 <footer>Deterministic simulation · 1 ms ticks · Memory estimates cover queued and running jobs · No Jetson hardware measurements</footer>
-<button id="save">Export simulation</button></div></main><script src="engine.js"></script><script src="ui.js"></script><script src="live.js"></script><script src="scheduler.js"></script></body></html>
+<button id="save">Export simulation</button></div></main><script src="web/engine.js"></script><script src="web/ui.js"></script><script src="web/live.js"></script><script src="web/scheduler.js"></script></body></html>

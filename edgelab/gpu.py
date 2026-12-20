@@ -4,8 +4,8 @@ import sys
 import numpy as np
 import torch
 import tensorrt as trt
-from workloads import FILES, NAMES, load, ROOT, prepare
-from race import compare
+from edgelab.workloads import FILES, NAMES, load, ROOT, prepare
+from edgelab.race import compare
 
 
 class Worker:
@@ -14,7 +14,7 @@ class Worker:
         builder = trt.Builder(self.logger)
         net = builder.create_network(0)
         parser = trt.OnnxParser(net, self.logger)
-        if not parser.parse((ROOT/file).read_bytes()):
+        if not parser.parse((ROOT/'models'/file).read_bytes()):
             raise RuntimeError([str(parser.get_error(i)) for i in range(parser.num_errors)])
         inp = net.get_input(0)
         inp.shape = tuple(data.shape)
@@ -49,7 +49,7 @@ class Worker:
 def main():
     if not torch.cuda.is_available():
         raise RuntimeError('Select an NVIDIA GPU runtime')
-    feed = prepare((ROOT/'sample.jpg').read_bytes())
+    feed = prepare((ROOT/'assets/sample.jpg').read_bytes())
     workers = []
     for cpu,file in zip(load(),FILES):
         print("Building", file, file=sys.stderr, flush=True)

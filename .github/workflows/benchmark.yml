@@ -15,9 +15,9 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r requirements.txt
-      - run: python -m unittest discover && node test.js && node --check live.js
-      - run: python benchmark.py --pairs 2 --seconds 4 > ci.ndjson
-      - run: python summarize.py < ci.ndjson
+      - run: python -m unittest discover && node tests/test.js && node --check web/live.js && node --check web/scheduler.js
+      - run: python -m edgelab.benchmark --pairs 2 --seconds 4 > ci.ndjson
+      - run: python -m edgelab.summarize < ci.ndjson
       - uses: actions/upload-artifact@v4
         with:
           name: paired-traces

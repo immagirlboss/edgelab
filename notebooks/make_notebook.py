@@ -24,7 +24,8 @@ subprocess.run([sys.executable, '-m','pip','install','-q','onnxruntime','psutil'
 paths = {'mobilenet.onnx':'mobilenet/model/mobilenetv2-7.onnx',
          'resnet18.onnx':'resnet/model/resnet18-v1-7.onnx',
          'squeezenet.onnx':'squeezenet/model/squeezenet1.1-7.onnx'}
-checks = {name:hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in paths}
+root = Path(__file__).resolve().parents[1]
+checks = {name:hashlib.sha256((root/'models'/name).read_bytes()).hexdigest() for name in paths}
 cell('''from pathlib import Path
 from urllib.request import urlretrieve
 import base64, hashlib
@@ -35,10 +36,14 @@ for name, path in paths.items():
     urlretrieve(base+path,name)
     if hashlib.sha256(Path(name).read_bytes()).hexdigest()!=checks[name]:
         raise ValueError(name)
-Path('sample.jpg').write_bytes(base64.b64decode('''+repr(base64.b64encode(Path('sample.jpg').read_bytes()).decode())+'''))
+Path('sample.jpg').write_bytes(base64.b64decode('''+repr(base64.b64encode((root/'assets/sample.jpg').read_bytes()).decode())+'''))
 print('All three models verified')''')
 for name in ['race.py','workloads.py','streams.py','gpu.py','summarize.py']:
-    cell('%%writefile '+name+'\n'+Path(name).read_text())
+    cell('%%writefile '+name+'\n'+(root/'edgelab'/name).read_text()
+         .replace('from edgelab.', 'from ')
+         .replace('resolve().parents[1]', 'resolve().parent')
+         .replace("ROOT/'models'/file", "ROOT/file")
+         .replace("ROOT/'assets/sample.jpg'", "ROOT/'sample.jpg'"))
 cell('''from google.colab import files
 with open('gpu.ndjson','w') as out:
     subprocess.run([sys.executable,'gpu.py'],stdout=out,check=True)
@@ -49,7 +54,7 @@ for c in cells:
     if c['cell_type']=='code':
         text=''.join(c['source'])
         compile(text.split('\n',1)[1] if text.startswith('%%') else text,'cell','exec')
-Path('EdgeLab.ipynb').write_text(json.dumps(dict(cells=cells,nbformat=4,nbformat_minor=4,
+(root/'notebooks'/'EdgeLab.ipynb').write_text(json.dumps(dict(cells=cells,nbformat=4,nbformat_minor=4,
     metadata=dict(accelerator='GPU',kernelspec=dict(name='python3',display_name='Python 3'))),indent=1))
 
 # Kaggle variant shares the embedded sources and reference image with Colab.
@@ -131,5 +136,5 @@ for c in cells:
     if c['cell_type']=='code':
         compile(source.split('\n',1)[1] if source.startswith('%%') else source,'cell','exec')
     c['source']=source.splitlines(keepends=True)
-Path('EdgeLab-Kaggle-v3.ipynb').write_text(json.dumps(dict(cells=cells,nbformat=4,nbformat_minor=4,
+(root/'notebooks'/'EdgeLab-Kaggle-v3.ipynb').write_text(json.dumps(dict(cells=cells,nbformat=4,nbformat_minor=4,
     metadata=dict(accelerator='GPU',kernelspec=dict(name='python3',display_name='Python 3'))),indent=1))

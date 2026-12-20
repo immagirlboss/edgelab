@@ -4,7 +4,7 @@ import server
 
 class LiveTest(unittest.TestCase):
     def test_model_and_monitor(self):
-        feed = server.prepare((server.ROOT/'sample.jpg').read_bytes())
+        feed = server.prepare((server.ROOT/'assets/sample.jpg').read_bytes())
         self.assertEqual(next(iter(feed.values())).shape, (1,3,224,224))
         sample = next(server.measure(feed, 50, seconds=.5))
         self.assertEqual(sample['prediction'], 'military uniform')

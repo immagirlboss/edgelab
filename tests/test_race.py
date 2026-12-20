@@ -1,6 +1,6 @@
 import unittest
-from race import compare
-from jetson import parse_stats
+from edgelab.race import compare
+from edgelab.jetson import parse_stats
 
 
 class SchedulerTest(unittest.TestCase):

@@ -1,5 +1,5 @@
 // Execute actual CPU work in the order dispatched by the virtual scheduler.
-const {simulate}=require('./engine')
+const {simulate}=require('../../web/engine')
 const {performance}=require('node:perf_hooks')
 let seed=17
 function random(){

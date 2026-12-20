@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {simulate}=require('./engine')
+const {simulate}=require('../web/engine')
 for(const load of [1,2,3,4]){
   const [fifo,gov]=[false,true].map(mode=>simulate(load,mode))
   for(const run of [fifo,gov]){

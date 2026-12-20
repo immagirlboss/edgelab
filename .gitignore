@@ -11,3 +11,4 @@ EdgeLab-Kaggle-v2.ipynb
 EdgeLab-Kaggle.ipynb
 jetson-runner.tar.gz
 .env*
+.local-bundles/

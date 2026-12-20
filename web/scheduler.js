@@ -34,7 +34,7 @@
     $('session').hidden=true
     try{
       if(!saved[key]){
-        const response=await fetch(gpu?'benchmarks/t4/gpu.ndjson':'replay-'+key+'.ndjson')
+        const response=await fetch(gpu?'benchmarks/t4/gpu.ndjson': 'benchmarks/replays/replay-'+key+'.ndjson')
         if(!response.ok)throw Error()
         saved[key]=(await response.text()).trim().split('\n').map(s=>JSON.parse(s))
       }

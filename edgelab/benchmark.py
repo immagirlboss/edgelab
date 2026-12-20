@@ -1,6 +1,6 @@
 import argparse
 import json
-from workloads import load, run, ROOT, prepare
+from edgelab.workloads import load, run, ROOT, prepare
 
 
 def main():
@@ -9,7 +9,7 @@ def main():
     parser.add_argument('--seconds', type=float, default=10)
     args = parser.parse_args()
     models = load()
-    feed = prepare((ROOT/'sample.jpg').read_bytes())
+    feed = prepare((ROOT/'assets/sample.jpg').read_bytes())
     for pair in range(args.pairs):
         for s in run(models, feed, seconds=args.seconds, reverse=bool(pair%2)):
             print(json.dumps(dict(pair=pair+1, **s)),flush=True)

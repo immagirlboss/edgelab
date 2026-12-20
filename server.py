@@ -1,6 +1,6 @@
 """Local CPU inference and resource sampling for EdgeLab."""
-from streams import prepare, views
-import workloads
+from edgelab.streams import prepare, views
+from edgelab import workloads
 import json
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,19 +16,19 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent
 options = ort.SessionOptions()
 options.intra_op_num_threads = 1
-model = ort.InferenceSession(str(ROOT / 'mobilenet.onnx'), options,
+model = ort.InferenceSession(str(ROOT / 'models/mobilenet.onnx'), options,
                              providers=['CPUExecutionProvider'])
-extra = [ort.InferenceSession(str(ROOT/f), options, providers=["CPUExecutionProvider"]) for f in workloads.FILES[1:]]
-labels = (ROOT / 'labels.txt').read_text().splitlines()
+extra = [ort.InferenceSession(str(ROOT/'models'/f), options, providers=["CPUExecutionProvider"]) for f in workloads.FILES[1:]]
+labels = (ROOT / 'models/labels.txt').read_text().splitlines()
 lock = Lock()
-assets = {'meimei.jpg':'image/jpeg','isolated.ndjson':'application/x-ndjson',
-          'benchmarks/t4/gpu.ndjson':'application/x-ndjson','index.html':'text/html', 'style.css':'text/css', 'sample.jpg':'image/jpeg',
-          'engine.js':'text/javascript', 'ui.js':'text/javascript', 'live.js':'text/javascript'}
+assets = {'assets/meimei.jpg':'image/jpeg','benchmarks/mac/isolated.ndjson':'application/x-ndjson',
+          'benchmarks/t4/gpu.ndjson':'application/x-ndjson','index.html':'text/html', 'web/style.css':'text/css', 'assets/sample.jpg':'image/jpeg',
+          'web/engine.js':'text/javascript', 'web/ui.js':'text/javascript', 'web/live.js':'text/javascript'}
 
 
-assets.update({f'replay-{n}.ndjson':'application/x-ndjson' for n in (1,4,8)})
-assets['scheduler.js']='text/javascript'
-assets['scheduler.css']='text/css'
+assets.update({f'benchmarks/replays/replay-{n}.ndjson':'application/x-ndjson' for n in (1,4,8)})
+assets['web/scheduler.js']='text/javascript'
+assets['web/scheduler.css']='text/css'
 
 
 def measure(feed, budget, seconds=30):
@@ -85,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
                 budget = int(self.headers['Budget'] or 100)
                 if not 0 <= length <= 8*1024**2 or budget not in (25,50,75,100):
                     raise ValueError()
-                feed = prepare(self.rfile.read(length) or (ROOT/'meimei.jpg').read_bytes())
+                feed = prepare(self.rfile.read(length) or (ROOT/'assets/meimei.jpg').read_bytes())
             except (ValueError, OSError, Image.DecompressionBombError):
                 return self.send_error(400)
             self.send_response(200)

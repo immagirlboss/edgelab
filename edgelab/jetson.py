@@ -5,10 +5,10 @@ import re
 from threading import Thread
 import subprocess
 import numpy as np
-from streams import prepare, views
-from race import compare
+from edgelab.streams import prepare, views
+from edgelab.race import compare
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def parse_stats(line):
@@ -33,7 +33,7 @@ def run():
     builder = trt.Builder(logger)
     network = builder.create_network(0)
     parser = trt.OnnxParser(network,logger)
-    if not parser.parse((ROOT/'mobilenet.onnx').read_bytes()):
+    if not parser.parse((ROOT/'models/mobilenet.onnx').read_bytes()):
         raise RuntimeError([str(parser.get_error(i)) for i in range(parser.num_errors)])
     config = builder.create_builder_config()
     config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 512 << 20)
@@ -43,7 +43,7 @@ def run():
     runtime = trt.Runtime(logger)
     engine = runtime.deserialize_cuda_engine(plan)
     context = engine.create_execution_context()
-    inputs = views(prepare((ROOT/'sample.jpg').read_bytes()))
+    inputs = views(prepare((ROOT/'assets/sample.jpg').read_bytes()))
     stream = cuda.Stream()
     buffers = {}
     for n in range(engine.num_io_tensors):
@@ -66,7 +66,7 @@ def run():
         stream.synchronize()
 
     infer(0)
-    labels = (ROOT/'labels.txt').read_text().splitlines()
+    labels = (ROOT/'models/labels.txt').read_text().splitlines()
     if not np.isfinite(y).all() or labels[int(y.argmax())] != 'military uniform':
         raise RuntimeError('Unexpected MobileNetV2 output for reference image')
     latest = {}

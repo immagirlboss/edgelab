@@ -19,7 +19,7 @@ Wait for `openshell status` to report Connected. The Docker supervisor uses brid
 ```sh
 sh sandbox/run.sh > "$state/run.log" 2>&1
 grep '^{"pair"' "$state/run.log" > local-sandbox.ndjson
-python3 summarize.py < local-sandbox.ndjson
+python3 -m edgelab.summarize < local-sandbox.ndjson
 kill -TERM "$gateway_pid"
 ```
 
