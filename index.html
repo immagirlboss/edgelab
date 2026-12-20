@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeLab — Inference benchmark</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="scheduler.css"></head><body>
+<header><nav>
+<div class="brand"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+<ellipse cx="8.6" cy="5" rx="1.9" ry="2.8" transform="rotate(-12 8.6 5)"/><ellipse cx="15.4" cy="5" rx="1.9" ry="2.8" transform="rotate(12 15.4 5)"/>
+<ellipse cx="3.6" cy="10" rx="1.8" ry="2.5" transform="rotate(-23 3.6 10)"/><ellipse cx="20.4" cy="10" rx="1.8" ry="2.5" transform="rotate(23 20.4 10)"/>
+<path d="M12 10C9 10 4.5 16 4.5 18.4C4.5 23 9.5 20 12 20S19.5 23 19.5 18.4C19.5 16 15 10 12 10Z"/></svg>EdgeLab</div>
+<a href="#scheduler" id="schedulerLink">Scheduler</a><a href="#benchmark" id="benchLink">Benchmark</a><a href="#simulation" id="simLink">Simulation</a>
+</nav></header>
+<main>
+<div id="scheduler">
+<div class="line"><h1>Scheduler replay</h1>
+<div class="switch" id="replayDevices" role="group" aria-label="Recorded device"><button data-device="mac" aria-pressed="true">Mac M2</button><button data-device="gpu">Tesla T4</button><button data-device="local" hidden>Local</button></div></div>
+<p id="origin">Loading measured inference events…</p>
+<div id="session" hidden>
+<div class="line toolbar"><h2 id="timelineTitle">Execution timeline</h2>
+<label id="pressureLabel">Archive burst <select id="pressure"><option value="1">1×</option><option selected value="4">4×</option><option value="8">8×</option></select></label>
+<select id="pair" aria-label="Recorded GPU trial" hidden><option value="1">Trial 1</option><option value="2">Trial 2</option><option value="3">Trial 3</option><option value="4">Trial 4</option></select></div>
+<div id="tracks"></div>
+<div id="scrubber"><button id="togglePlay" class="primary">Play</button><output id="position"></output><input type="range" min="0" step="any" id="cursor" aria-label="Replay time"><select id="rate" aria-label="Playback speed"><option value="0.05">0.05×</option><option value="0.25" selected>0.25×</option><option value="1">1×</option><option value="2">2×</option></select></div>
+<div class="line" id="decisionBar"><div class="switch" id="inspectMode"><button data-mode="0">FIFO</button><button data-mode="1" aria-pressed="true">Governor</button></div>
+<div><button id="previous" aria-label="Previous event">‹</button> <button id="next" aria-label="Next event">›</button> <button id="rankJump">Priority change</button> <button id="jump">Next skip</button></div></div>
+<div id="decision"></div>
+<div id="allocation"></div>
+<details><summary>How to read this replay</summary>
+<p>Both policies see the same arrivals in separate runs. Scrub to compare the same elapsed time. Each period introduces one front and one inspection frame. Archive arrivals increase during the middle third unless 1× is selected.</p>
+<p>On Mac, select a block to inspect the queue just before dispatch. FIFO ranks by arrival. The governor ranks front first, inspection second and archive last. Equal priorities keep arrival order. Inference cannot be interrupted. The governor adds 10% to its archive estimate and skips jobs that cannot fit before their deadline or the next front frame.</p>
+<p>The bars show each model’s share of measured inference time, excluding idle time. The T4 trace contains cumulative counters every half second. Its chart and table use those snapshots without estimating queue order or GPU utilization.</p>
+<button id="exportReplay">Export recording</button></details>
+</div></div>
+<div id="report" hidden>
+<div class="line"><h1>Inference benchmark</h1>
+<div class="switch" id="devices" role="group" aria-label="Benchmark results">
+<button data-key="mac">Mac M2</button><button data-key="gpu" aria-pressed="true">Tesla T4</button><button data-key="other" hidden>Imported</button>
+</div></div>
+<p id="source">Loading recorded trials…</p>
+<div id="summary"></div>
+<section id="plot">
+<div class="line"><h2><span id="chartTitle">Latency by trial</span> <small>p95 · ms</small></h2>
+<select id="model" aria-label="Chart model"><option>MobileNetV2</option><option>ResNet-18</option><option>SqueezeNet 1.1</option></select></div>
+<div id="graph"></div>
+<div class="key"><span>FIFO</span><span>Governor</span></div>
+</section>
+<p id="trade"></p>
+<section id="local">
+<div class="inputRow">
+<img id="preview" src="meimei.jpg" alt="Selected inference input" width="48" height="48">
+<div class="file"><b id="filename">Meimei</b><button class="link" id="change">Change image</button></div>
+<input type="file" id="photo" accept="image/png,image/jpeg" hidden>
+<button id="restore" class="link" hidden>Reset</button>
+<div class="actions"><select id="kind" aria-label="Local workload"><option value="compare">Compare schedulers</option><option value="run">Monitor MobileNetV2</option></select>
+<select hidden id="budget" aria-label="CPU target"><option value="100">100% CPU</option><option value="75">75% CPU</option><option value="50">50% CPU</option><option value="25">25% CPU</option></select>
+<button id="run" class="primary">Run locally</button></div>
+</div>
+<output id="progress" aria-live="polite"></output><div id="telemetry"></div>
+<button id="exportLive" hidden class="link">Export local run</button>
+</section>
+<details><summary>Model performance</summary><div class="scroll"><table><thead><tr><th>Model</th><th>FIFO p95</th><th>Governor p95</th><th>Change</th></tr></thead><tbody id="modelRows"></tbody></table></div><p id="counts"></p></details>
+<details><summary>Methodology &amp; data</summary>
+<p>FIFO processes requests in arrival order. The governor prioritizes front and inspection frames and skips archive jobs that are unlikely to fit before the next front frame. Archive demand quadruples in the middle third.</p>
+<p>Latency includes queue time for executed requests. Each value summarizes the trial p95s using their median. Critical misses include late and expired front and inspection frames. Each device calibrates its own arrival rate.</p>
+<p>Recorded trials use a reference photo. Changing the image only affects new local runs. Local comparisons take about 20 seconds. The 30-second monitor measures a single model with a soft CPU target.</p>
+<button id="download">Export trace</button> <button id="upload">Import trace</button><input type="file" id="trace" accept=".ndjson,.jsonl" hidden>
+<p id="notice" role="status"></p></details>
+</div>
+<div id="sim" hidden>
+<div class="line"><h1>Scheduling simulation</h1><label>Background load &nbsp;<select id="load"><option value="1">1× · Control</option><option value="2">2× · Moderate</option><option value="3" selected>3× · Heavy</option><option value="4">4× · Extreme</option></select></label></div>
+<p>Four workloads share one simulated compute lane. Voice and analytics costs increase from 10 to 20 seconds.</p>
+<section id="controls"><button id="play">▶ &nbsp; Replay</button><output id="time"></output><input aria-label="Replay time" id="seek" type="range" min="1" max="60" value="60"><select id="speed" aria-label="Replay speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select></section>
+<div id="legend"></div><div id="panels"></div>
+<div id="insight"></div>
+<section class="details"><h2>Workload breakdown</h2><div class="scroll"><table><thead><tr><th>Workload</th><th>Deadline</th><th>Completed</th><th>Missed</th><th>Skipped</th><th>p95 latency</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Each pair shows FIFO → Governor. Latency includes completed jobs only. Missed jobs expire at their deadline. Skipped jobs never enter the queue.</p></section>
+<footer>Deterministic simulation · 1 ms ticks · Memory estimates cover queued and running jobs · No Jetson hardware measurements</footer>
+<button id="save">Export simulation</button></div></main><script src="engine.js"></script><script src="ui.js"></script><script src="live.js"></script><script src="scheduler.js"></script></body></html>

@@ -1,0 +1,35 @@
+{
+  "cpu": "Apple M2",
+  "node": "v24.13.0",
+  "results": [
+    {
+      "scheduler": "FIFO",
+      "forwardPasses": 26400,
+      "elapsedMs": 2096,
+      "p95PassUs": 89,
+      "passesPerSecond": 12593
+    },
+    {
+      "scheduler": "Governor",
+      "forwardPasses": 25400,
+      "elapsedMs": 2422,
+      "p95PassUs": 116,
+      "passesPerSecond": 10489
+    },
+    {
+      "scheduler": "Governor",
+      "forwardPasses": 25400,
+      "elapsedMs": 2292,
+      "p95PassUs": 110,
+      "passesPerSecond": 11082
+    },
+    {
+      "scheduler": "FIFO",
+      "forwardPasses": 26400,
+      "elapsedMs": 2101,
+      "p95PassUs": 91,
+      "passesPerSecond": 12567
+    }
+  ],
+  "checksum": 6910.395705686882
+}

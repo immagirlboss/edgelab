@@ -1,0 +1,9 @@
+Tesla T4 / TensorRT 10.16.1.11
+FIFO 4 runs
+Front median p95 3.355 {'offered': 11940, 'completed': 11532, 'missed': 408, 'skipped': 0}
+Inspection median p95 3.975 {'offered': 11940, 'completed': 7965, 'missed': 3975, 'skipped': 0}
+Archive median p95 3.79 {'offered': 23880, 'completed': 12597, 'missed': 11283, 'skipped': 0}
+Governor 4 runs
+Front median p95 0.935 {'offered': 11940, 'completed': 11940, 'missed': 0, 'skipped': 0}
+Inspection median p95 1.5550000000000002 {'offered': 11940, 'completed': 11940, 'missed': 0, 'skipped': 0}
+Archive median p95 1.1949999999999998 {'offered': 23880, 'completed': 14258, 'missed': 118, 'skipped': 9504}

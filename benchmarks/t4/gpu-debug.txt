@@ -1,0 +1,20 @@
+Building mobilenet.onnx
+[12/20/2026-06:28:22] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+Top classes (GPU, CPU) 652 652 max error 9.059906005859375e-06
+mobilenet.onnx passed 652
+Building resnet18.onnx
+[12/20/2026-06:28:22] [TRT] [W] WARNING The logger passed into createInferBuilder differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead.
+[12/20/2026-06:28:29] [TRT] [W] WARNING The logger passed into createInferRuntime differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead.
+[12/20/2026-06:28:29] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+Top classes (GPU, CPU) 834 834 max error 4.887580871582031e-06
+resnet18.onnx passed 834
+Building squeezenet.onnx
+[12/20/2026-06:28:29] [TRT] [W] WARNING The logger passed into createInferBuilder differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead.
+[12/20/2026-06:28:44] [TRT] [W] WARNING The logger passed into createInferRuntime differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead.
+[12/20/2026-06:28:44] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+Top classes (GPU, CPU) 457 457 max error 1.049041748046875e-05
+squeezenet.onnx passed 457
+Pair 1 of 4
+Pair 2 of 4
+Pair 3 of 4
+Pair 4 of 4
